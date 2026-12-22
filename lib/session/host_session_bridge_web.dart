@@ -27,10 +27,25 @@ void startHostSessionBridge(HostSessionStore store) {
         return;
       }
       store.apply(session);
+      _focusFlutterView();
     }.toJS,
   );
 
+  // The host moves keyboard focus into this iframe (iframe.focus()), which
+  // leaves the DOM focus on <body>. Flutter only routes keys to its widgets
+  // while its view element holds focus, so pass the focus on to it.
+  web.window.addEventListener('focus', ((web.Event _) => _focusFlutterView()).toJS);
+
   _announcePluginReady();
+}
+
+void _focusFlutterView() {
+  try {
+    final active = web.document.activeElement;
+    if (active != null && active != web.document.body) return; // something inside already has focus
+    final view = web.document.querySelector('flutter-view');
+    if (view != null && view.isA<web.HTMLElement>()) (view as web.HTMLElement).focus();
+  } catch (_) {}
 }
 
 void _announcePluginReady() {
