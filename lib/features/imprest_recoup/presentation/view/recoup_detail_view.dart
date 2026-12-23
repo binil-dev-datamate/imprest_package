@@ -11,6 +11,7 @@ import 'package:imprest_cash/core/testing/imprest_semantic_ids.dart';
 import 'package:imprest_cash/core/testing/semantics_id.dart';
 import 'package:imprest_cash/features/imprest_recoup/data/entities/recoup_entities.dart';
 import 'package:imprest_cash/features/imprest_recoup/presentation/view_model/imprest_recoup_cubit.dart';
+import 'package:imprest_cash/shared/imprest/imprest_layout.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
 import 'package:imprest_cash/shared/imprest/imprest_input_dialog.dart';
 import 'package:imprest_cash/shared/imprest/imprest_page.dart';
@@ -80,8 +81,8 @@ class _RecoupDetailBody extends StatelessWidget {
                   const Gap(AppSpacing.md),
                   ImprestStatusChip.recoup(r.status),
                 ]),
-                const Gap(AppSpacing.md),
-                Wrap(spacing: AppSpacing.sm, children: [
+                ImprestGaps.titleToBody,
+                Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
                   AppOutlinedButton(label: 'Refill voucher', onPressed: () => context.push(ImprestRoutes.voucher(VoucherType.recoup, r.id))),
                   if (r.status == RecoupStatus.posted && context.read<ImprestRecoupCubit>().canCancel)
                     withSemanticsId(
@@ -89,7 +90,9 @@ class _RecoupDetailBody extends StatelessWidget {
                       AppOutlinedButton(label: 'Cancel refill', onPressed: busy ? null : () => _cancel(context, r)),
                     ),
                 ]),
-                const Gap(AppSpacing.lg),
+                ImprestGaps.section,
+                const ImprestSectionTitle('Details'),
+                ImprestGaps.titleToBody,
                 KeyValueMetaCard(entries: [
                   MapEntry('Refill date', ImprestFormat.date(r.refillDate)),
                   MapEntry('Book', '${r.bookName} (${r.bookType.label})'),
@@ -104,7 +107,7 @@ class _RecoupDetailBody extends StatelessWidget {
                     MapEntry('Cancel reason', ImprestFormat.text(r.cancelReason)),
                   ],
                 ]),
-                const Gap(AppSpacing.lg),
+                ImprestGaps.section,
                 ReadOnlySummaryCard(
                   title: 'Journal',
                   rows: [
@@ -112,14 +115,14 @@ class _RecoupDetailBody extends StatelessWidget {
                     SummaryRowData(label: 'Cr ${r.bookName}', value: m(r.amount), bold: true, showDividerBefore: true),
                   ],
                 ),
-                const Gap(AppSpacing.lg),
-                Text('Invoices included', style: theme.textTheme.titleSmall),
-                const Divider(),
+                ImprestGaps.section,
+                ImprestSectionTitle('Invoices included (${r.includedRequests.length})', subtitle: 'Open one to see its bills.'),
+                ImprestGaps.titleToBody,
                 for (final i in r.includedRequests)
                   InkWell(
                     onTap: () => context.push(ImprestRoutes.requestDetail(i.requestId)),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.sm),
                       child: Row(children: [
                         Expanded(flex: 2, child: Text(i.requestNumber)),
                         Expanded(flex: 2, child: Text(ImprestFormat.text(i.closureNumber))),

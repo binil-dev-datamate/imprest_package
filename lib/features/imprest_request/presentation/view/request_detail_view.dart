@@ -14,6 +14,7 @@ import 'package:imprest_cash/features/imprest_bill/presentation/view/components/
 import 'package:imprest_cash/features/imprest_bill/presentation/view_model/imprest_bill_cubit.dart';
 import 'package:imprest_cash/features/imprest_request/data/entities/request_detail.dart';
 import 'package:imprest_cash/features/imprest_request/presentation/view_model/imprest_request_cubit.dart';
+import 'package:imprest_cash/shared/imprest/imprest_layout.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
 import 'package:imprest_cash/shared/imprest/imprest_input_dialog.dart';
 import 'package:imprest_cash/shared/imprest/imprest_page.dart';
@@ -241,15 +242,17 @@ class _RequestContent extends StatelessWidget {
             const Gap(AppSpacing.md),
             ImprestStatusChip.request(r.status),
           ]),
-          const Gap(AppSpacing.sm),
-          Text(r.purpose, style: theme.textTheme.bodyLarge),
+          const Gap(AppSpacing.xs),
+          Text(r.purpose, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textGreyColor)),
           if (note != null) ...[
-            const Gap(AppSpacing.sm),
-            Text(note, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.statusPending)),
+            ImprestGaps.titleToBody,
+            ImprestInfoNote(note, tone: ImprestNoteTone.warning),
           ],
-          const Gap(AppSpacing.md),
+          ImprestGaps.titleToBody,
           Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: _actions(context)),
-          const Gap(AppSpacing.lg),
+          ImprestGaps.section,
+          const ImprestSectionTitle('Details'),
+          ImprestGaps.titleToBody,
           KeyValueMetaCard(entries: [
             MapEntry('Department', r.departmentName),
             MapEntry('Place', ImprestFormat.text(r.place)),
@@ -265,7 +268,7 @@ class _RequestContent extends StatelessWidget {
             MapEntry('Signed on', ImprestFormat.dateTime(r.signedAt)),
             if (r.status == RequestStatus.cancelled) MapEntry('Cancel reason', ImprestFormat.text(r.cancelReason)),
           ]),
-          const Gap(AppSpacing.xl),
+          ImprestGaps.section,
           RequestBillsSection(request: r),
         ],
       ),

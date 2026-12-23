@@ -138,7 +138,10 @@ class _PoolChangesBodyState extends State<_PoolChangesBody> {
                 const Gap(AppSpacing.md),
                 Expanded(
                   child: cubit.changes.isEmpty
-                      ? const AppEmptyState(icon: Icons.history, title: 'No pool changes yet')
+                      ? const AppEmptyState(
+                          icon: Icons.history,
+                          title: 'No pool changes yet',
+                          body: 'Increases, decreases and closing of the pool are listed here.')
                       : ImprestTable<PoolChange>(
                           rows: cubit.changes,
                           columns: [

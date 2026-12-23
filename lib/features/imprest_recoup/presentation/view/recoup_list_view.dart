@@ -54,7 +54,13 @@ class _RecoupListBody extends StatelessWidget {
               return CustomErrorWidget(message: state.failure.message, errorType: state.failure.reason, onRetry: cubit.loadList);
             }
             if (state is! RecoupListLoaded) return const Center(child: CircularProgressIndicator());
-            if (state.recoups.isEmpty) return const AppEmptyState(icon: Icons.replay, title: 'No refills yet');
+            if (state.recoups.isEmpty) {
+              return const AppEmptyState(
+                icon: Icons.replay,
+                title: 'No refills yet',
+                body: 'A refill pays the pool back for the bills in signed invoices. Use New refill once a covering note is signed.',
+              );
+            }
             final p = cubit.pool?.decimalPrecision ?? 2;
             return ImprestTable<Recoup>(
               rows: state.recoups,

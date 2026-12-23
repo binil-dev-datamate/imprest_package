@@ -139,17 +139,13 @@ class _PoolContent extends StatelessWidget {
     final canSign = pool.status == PoolStatus.awaitingCustodianSignature && isCustodian;
 
     // Main step at the bottom, like the other Imprest forms. Pool changes and
-    // the spending policy are opened from the home menu.
+    // the spending policy are opened from the home menu; the funding voucher
+    // sits under the status chip, top right.
     final actions = [
       if (canFund)
         withSemanticsId(ImprestIds.poolFund, AppPrimaryButton(label: 'Fund pool', onPressed: busy ? null : () => _fund(context))),
       if (canSign)
         withSemanticsId(ImprestIds.poolSign, AppPrimaryButton(label: 'Sign for cash', onPressed: busy ? null : () => _sign(context))),
-      if (pool.fundingVoucherNumber != null)
-        AppOutlinedButton(
-          label: 'Funding voucher',
-          onPressed: () => context.push(ImprestRoutes.voucher(VoucherType.funding, pool.id)),
-        ),
     ];
 
     final details = KeyValueMetaCard(entries: [
@@ -183,9 +179,27 @@ class _PoolContent extends StatelessWidget {
     );
 
     final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: Text(pool.name, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold))),
-        ImprestStatusChip.pool(pool.status),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            ImprestStatusChip.pool(pool.status),
+            if (pool.fundingVoucherNumber != null) ...[
+              const Gap(AppSpacing.sm),
+              withSemanticsId(
+                ImprestIds.poolFundingVoucher,
+                AppOutlinedButton(
+                  label: 'Funding voucher',
+                  height: 32,
+                  toolTip: 'Open funding voucher ${pool.fundingVoucherNumber}',
+                  onPressed: () => context.push(ImprestRoutes.voucher(VoucherType.funding, pool.id)),
+                ),
+              ),
+            ],
+          ],
+        ),
       ],
     );
 

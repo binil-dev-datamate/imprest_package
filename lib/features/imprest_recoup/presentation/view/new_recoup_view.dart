@@ -17,6 +17,7 @@ import 'package:imprest_cash/features/imprest_request/data/entities/request_deta
 import 'package:imprest_cash/shared/components/responsive_form_card.dart';
 import 'package:imprest_cash/shared/components/responsive_form_section.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
+import 'package:imprest_cash/shared/imprest/imprest_layout.dart';
 import 'package:imprest_cash/shared/imprest/imprest_page.dart';
 import 'package:imprest_cash/shared/widgets/butttons/button.dart';
 import 'package:imprest_cash/shared/widgets/custom_date_input.dart';
@@ -79,7 +80,8 @@ class _NewRecoupFormState extends State<_NewRecoupForm> {
         severity: DialogSeverity.info,
         actions: [
           AppOutlinedButton(label: 'Cancel', onPressed: () => Navigator.of(ctx).pop(false)),
-          AppPrimaryButton(label: 'Post refill', autofocus: true, onPressed: () => Navigator.of(ctx).pop(true)),
+          const Gap(AppSpacing.md),
+          AppPrimaryButton(label: 'Post refill', onPressed: () => Navigator.of(ctx).pop(true)),
         ],
       ),
     );
@@ -96,7 +98,7 @@ class _NewRecoupFormState extends State<_NewRecoupForm> {
   }
 
   Widget _requestRow(RequestDetail r, String trailing, {Color? color}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.sm),
         child: Row(children: [
           Expanded(flex: 2, child: Text(r.number)),
           Expanded(flex: 2, child: Text(ImprestFormat.text(r.closureNumber))),
@@ -105,6 +107,24 @@ class _NewRecoupFormState extends State<_NewRecoupForm> {
           Expanded(flex: 3, child: Text(trailing, textAlign: TextAlign.right, style: TextStyle(color: color))),
         ]),
       );
+
+  /// Column headings for the invoice rows (12 px w600 grey, light tint).
+  Widget _headerRow(String last) => Container(
+        decoration: BoxDecoration(
+          color: AppColors.appThemeColorLight.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.sm),
+        child: Row(children: [
+          const Expanded(flex: 2, child: Text('Request', style: _headStyle)),
+          const Expanded(flex: 2, child: Text('Invoice', style: _headStyle)),
+          const Expanded(flex: 3, child: Text('Person', style: _headStyle)),
+          const Expanded(flex: 3, child: Text('Department', style: _headStyle)),
+          Expanded(flex: 3, child: Text(last, textAlign: TextAlign.right, style: _headStyle)),
+        ]),
+      );
+
+  static const _headStyle = TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textGreyColor);
 
   @override
   Widget build(BuildContext context) {
@@ -137,18 +157,26 @@ class _NewRecoupFormState extends State<_NewRecoupForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const ImprestSectionTitle('Posting',
+                    subtitle: 'One journal: debit the expense accounts of the invoices below, credit the book you pay from.'),
+                ImprestGaps.titleToBody,
                 ResponsiveFormSection(fields: [
                   FormSectionField(
                     span: FormFieldSpan.quarter,
-                    child: FormColumnWidget(
-                      label: 'Type',
-                      child: CustomDropdown<RecoupType>(
-                        items: const [RecoupType.regular, RecoupType.emergency],
-                        value: _type,
-                        focusNode: _focus[0],
-                        itemLabel: (t) => t.label,
-                        onChanged: (t) => setState(() => _type = t ?? RecoupType.regular),
+                    child: ImprestFieldWithHint(
+                      field: FormColumnWidget(
+                        label: 'Type',
+                        child: CustomDropdown<RecoupType>(
+                          items: const [RecoupType.regular, RecoupType.emergency],
+                          value: _type,
+                          focusNode: _focus[0],
+                          itemLabel: (t) => t.label,
+                          onChanged: (t) => setState(() => _type = t ?? RecoupType.regular),
+                        ),
                       ),
+                      hint: _type == RecoupType.regular
+                          ? 'Follows the policy: may need every request settled first.'
+                          : 'Refills now, even while some requests are still open.',
                     ),
                   ),
                   FormSectionField(
@@ -230,27 +258,34 @@ class _NewRecoupFormState extends State<_NewRecoupForm> {
                     ),
                   ),
                 ]),
-                const Gap(AppSpacing.lg),
-                Text('Signed invoices in this refill (${cubit.eligible.length})', style: theme.textTheme.titleSmall),
-                const Divider(),
+                ImprestGaps.section,
+                ImprestSectionTitle('Invoices in this refill (${cubit.eligible.length})',
+                    subtitle: 'Requests whose covering note is signed. Each is paid back at its accepted bill total.'),
+                ImprestGaps.titleToBody,
                 if (cubit.eligible.isEmpty)
-                  const Text('No signed invoices are waiting. Covering notes must be signed first.')
-                else
+                  const ImprestInfoNote('No signed invoices are waiting. Covering notes must be signed first.')
+                else ...[
+                  _headerRow('Amount'),
                   for (final r in cubit.eligible)
                     _requestRow(r, ImprestFormat.money(ImprestRecoupCubit.invoiceTotal(r), precision: p)),
-                const Divider(),
-                Row(children: [
-                  const Spacer(),
-                  Text('Refill amount ${ImprestFormat.money(cubit.eligibleTotal, precision: p)}',
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                ]),
+                  const Divider(height: AppSpacing.lg, color: AppColors.borderColorGrey),
+                  Row(children: [
+                    const Spacer(),
+                    const Text('Refill amount', style: TextStyle(fontSize: 13, color: AppColors.textGreyColor)),
+                    const Gap(AppSpacing.md),
+                    Text(ImprestFormat.money(cubit.eligibleTotal, precision: p),
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  ]),
+                ],
                 if (cubit.blocked.isNotEmpty) ...[
-                  const Gap(AppSpacing.lg),
-                  Text('Not included yet (${cubit.blocked.length})', style: theme.textTheme.titleSmall),
-                  const Divider(),
+                  ImprestGaps.section,
+                  ImprestSectionTitle('Not included yet (${cubit.blocked.length})',
+                      subtitle: 'These requests are still open. Finish them to include them in a later refill.'),
+                  ImprestGaps.titleToBody,
+                  _headerRow('Why not'),
                   for (final b in cubit.blocked) _requestRow(b.request, b.reason, color: AppColors.statusPending),
                 ],
-                const Gap(AppSpacing.xl),
+                ImprestGaps.section,
                 ResponsiveFormActionBar(actions: [
                   withSemanticsId(
                     ImprestIds.recoupSave,

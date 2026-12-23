@@ -15,6 +15,7 @@ import 'package:imprest_cash/features/imprest_bill/presentation/view_model/impre
 import 'package:imprest_cash/features/imprest_request/data/entities/request_detail.dart';
 import 'package:imprest_cash/shared/imprest/imprest_attachment_link.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
+import 'package:imprest_cash/shared/imprest/imprest_layout.dart';
 import 'package:imprest_cash/shared/imprest/imprest_session.dart';
 import 'package:imprest_cash/shared/imprest/imprest_status_chip.dart';
 import 'package:imprest_cash/shared/widgets/butttons/button.dart';
@@ -32,7 +33,6 @@ class RequestBillsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ImprestBillCubit>();
-    final theme = Theme.of(context);
     return BlocConsumer<ImprestBillCubit, ImprestBillState>(
       listener: (context, state) {
         if (state is BillActionSuccess) showImprestSuccess(context, state.message);
@@ -50,16 +50,16 @@ class RequestBillsSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Expanded(child: Text('Bills', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
-              Text('Accepted ${ImprestFormat.money(accepted)} of ${ImprestFormat.money(request.amount)}'),
-            ]),
-            const Gap(AppSpacing.sm),
+            ImprestSectionTitle(
+              'Bills (${bills.length})',
+              subtitle: 'Each bill is checked before the request can be closed.',
+              trailing: ImprestLabelValue('Accepted', '${ImprestFormat.money(accepted)} of ${ImprestFormat.money(request.amount)}',
+                  emphasis: true, alignEnd: true),
+            ),
+            ImprestGaps.titleToBody,
             if (bills.isEmpty)
-              Text(
-                request.status == RequestStatus.issued ? 'No bills yet. The person who took the cash adds bills here.' : 'No bills.',
-                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textGreyColor),
-              )
+              ImprestInfoNote(
+                  request.status == RequestStatus.issued ? 'No bills yet. The person who took the cash adds bills here.' : 'No bills.')
             else
               for (final b in bills) _BillCard(bill: b, request: request, busy: busy),
           ],
@@ -123,11 +123,15 @@ class _BillCard extends StatelessWidget {
                 ImprestStatusChip.bill(bill.status),
               ]),
               if (bill.status == BillStatus.returned && bill.returnReason != null) ...[
-                const Gap(AppSpacing.xs),
-                Text('Returned: ${bill.returnReason}', style: theme.textTheme.bodySmall?.copyWith(color: AppColors.statusRejected)),
+                const Gap(AppSpacing.sm),
+                ImprestInfoNote('Returned: ${bill.returnReason}', tone: ImprestNoteTone.error),
               ],
               if (bill.verifiedByName != null)
-                Text('Checked by ${bill.verifiedByName} on ${ImprestFormat.dateTime(bill.verifiedAt)}', style: theme.textTheme.bodySmall),
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text('Checked by ${bill.verifiedByName} on ${ImprestFormat.dateTime(bill.verifiedAt)}',
+                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textGreyColor)),
+                ),
               const Gap(AppSpacing.sm),
               for (final l in bill.lines)
                 Padding(

@@ -82,7 +82,8 @@ class ImprestReportShell extends StatelessWidget {
                   return CustomErrorWidget(message: state.failure.message, errorType: state.failure.reason, onRetry: onRetry);
                 }
                 if (state is ReportLoading || state is ReportInitial) return const Center(child: CircularProgressIndicator());
-                return content(context, state) ?? const AppEmptyState(icon: Icons.inbox_outlined, title: 'Nothing to show');
+                return content(context, state) ?? const AppEmptyState(
+                    icon: Icons.inbox_outlined, title: 'Nothing to show', body: 'Try another date range or filter.');
               },
             ),
             footer: footer == null

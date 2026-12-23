@@ -19,6 +19,7 @@ import 'package:imprest_cash/shared/imprest/imprest_attachment_link.dart';
 import 'package:imprest_cash/shared/components/responsive_form_card.dart';
 import 'package:imprest_cash/shared/components/responsive_form_section.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
+import 'package:imprest_cash/shared/imprest/imprest_layout.dart';
 import 'package:imprest_cash/shared/imprest/imprest_page.dart';
 import 'package:imprest_cash/shared/widgets/butttons/button.dart';
 import 'package:imprest_cash/shared/widgets/custom_date_input.dart';
@@ -173,16 +174,21 @@ class _BillEntryFormState extends State<_BillEntryForm> {
         ),
       ]);
 
+  static const _lineHeaderStyle = TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textGreyColor);
+
   Widget _lines(ThemeData theme) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            color: AppColors.appThemeColorLight.withValues(alpha: 0.08),
+            decoration: BoxDecoration(
+              color: AppColors.appThemeColorLight.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(6),
+            ),
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.sm),
             child: const Row(children: [
-              SizedBox(width: 32, child: Text('#', style: TextStyle(fontWeight: FontWeight.bold))),
-              Expanded(child: Text('Description', style: TextStyle(fontWeight: FontWeight.bold))),
-              SizedBox(width: 160, child: Text('Amount', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold))),
+              SizedBox(width: 32, child: Text('#', style: _lineHeaderStyle)),
+              Expanded(child: Text('Description', style: _lineHeaderStyle)),
+              SizedBox(width: 160, child: Text('Amount', textAlign: TextAlign.right, style: _lineHeaderStyle)),
               SizedBox(width: 40),
             ]),
           ),
@@ -227,13 +233,16 @@ class _BillEntryFormState extends State<_BillEntryForm> {
                 ),
               ]),
             ),
+          const Gap(AppSpacing.sm),
           Row(children: [
             withSemanticsId(
               ImprestIds.billAddLine,
               AppOutlinedButton(label: 'Add line', focusNode: _addLineFocus, onPressed: _addLine),
             ),
             const Spacer(),
-            Text('Total ${ImprestFormat.money(_form.total)}', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            const Text('Total', style: TextStyle(fontSize: 13, color: AppColors.textGreyColor)),
+            const Gap(AppSpacing.md),
+            Text(ImprestFormat.money(_form.total), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(width: 40),
           ]),
         ],
@@ -259,9 +268,6 @@ class _BillEntryFormState extends State<_BillEntryForm> {
                 onRemove: () => setState(() => _form.newAttachments.remove(a)),
               ),
           ]),
-          const Gap(AppSpacing.xs),
-          Text('JPEG, PNG, WebP or PDF, up to 10 MB each. Files are virus-scanned on upload.',
-              style: Theme.of(context).textTheme.bodySmall),
         ],
       );
 
@@ -289,15 +295,24 @@ class _BillEntryFormState extends State<_BillEntryForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (widget.bill?.returnReason != null) ...[
-                  Text('Returned: ${widget.bill!.returnReason}', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.statusRejected)),
-                  const Gap(AppSpacing.sm),
+                  ImprestInfoNote('Returned to you: ${widget.bill!.returnReason}. Fix it and save again.', tone: ImprestNoteTone.warning),
+                  ImprestGaps.section,
                 ],
+                const ImprestSectionTitle('Bill details', subtitle: 'What the money was spent on, from the paper bill.'),
+                ImprestGaps.titleToBody,
                 _header(),
-                const Gap(AppSpacing.lg),
+                ImprestGaps.section,
+                const ImprestSectionTitle('Lines', subtitle: 'One line per item. The bill total must be within the pool\'s per-expense limit.'),
+                ImprestGaps.titleToBody,
                 _lines(theme),
-                const Gap(AppSpacing.lg),
+                ImprestGaps.section,
+                const ImprestSectionTitle('Attachments',
+                    subtitle: 'A photo or PDF of the bill: JPEG, PNG, WebP or PDF, up to 10 MB each. Files are virus-scanned on upload.'),
+                ImprestGaps.titleToBody,
                 _attachments(),
-                const Gap(AppSpacing.md),
+                ImprestGaps.section,
+                const ImprestSectionTitle('Certification'),
+                const Gap(AppSpacing.sm),
                 withSemanticsId(
                   ImprestIds.billCertified,
                   FormCheckboxRow(

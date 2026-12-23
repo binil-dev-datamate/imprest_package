@@ -14,6 +14,7 @@ import 'package:imprest_cash/features/imprest_pool/presentation/view_model/impre
 import 'package:imprest_cash/shared/components/responsive_form_card.dart';
 import 'package:imprest_cash/shared/components/responsive_form_section.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
+import 'package:imprest_cash/shared/imprest/imprest_layout.dart';
 import 'package:imprest_cash/shared/imprest/imprest_page.dart';
 import 'package:imprest_cash/shared/widgets/butttons/button.dart';
 import 'package:imprest_cash/shared/widgets/custom_error_widget.dart';
@@ -177,6 +178,11 @@ class _PoolSetupFormState extends State<_PoolSetupForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const ImprestInfoNote(
+                    'After you create the pool, someone with permission funds it and the custodian signs for the cash. Requests can start once it is active.'),
+                ImprestGaps.section,
+                const ImprestSectionTitle('Pool', subtitle: 'Name, size and who looks after the cash.'),
+                ImprestGaps.titleToBody,
                 ResponsiveFormSection(fields: [
                   FormSectionField(
                     span: FormFieldSpan.half,
@@ -197,7 +203,9 @@ class _PoolSetupFormState extends State<_PoolSetupForm> {
                   ),
                   FormSectionField(
                     span: FormFieldSpan.quarter,
-                    child: FormColumnWidget(
+                    child: ImprestFieldWithHint(
+                      hint: 'Cash the pool holds when it is full.',
+                      field: FormColumnWidget(
                       label: 'Fixed amount',
                       isRequired: true,
                       child: withSemanticsId(
@@ -212,45 +220,67 @@ class _PoolSetupFormState extends State<_PoolSetupForm> {
                         ),
                       ),
                     ),
+                    ),
                   ),
                   FormSectionField(
                     span: FormFieldSpan.quarter,
-                    child: FormColumnWidget(
+                    child: ImprestFieldWithHint(
+                      hint: 'Keeps the cash box and signs for the cash.',
+                      field: FormColumnWidget(
                       label: 'Custodian',
                       isRequired: true,
                       child: _search(ImprestIds.poolSetupCustodian, cubit.lookup(LookupKind.users), _custodian, _custodianFocus,
                           _advanceFocus, (v) => setState(() => _custodian = v)),
                     ),
+                    ),
                   ),
+                ]),
+                ImprestGaps.section,
+                const ImprestSectionTitle('Accounts and books', subtitle: 'Where the money is held and which books pay it in.'),
+                ImprestGaps.titleToBody,
+                ResponsiveFormSection(fields: [
                   FormSectionField(
                     span: FormFieldSpan.half,
-                    child: FormColumnWidget(
+                    child: ImprestFieldWithHint(
+                      hint: 'Asset account that carries the pool\'s cash in the books.',
+                      field: FormColumnWidget(
                       label: 'Advance account (asset)',
                       isRequired: true,
                       child: _search(ImprestIds.poolSetupAdvance, cubit.lookup(LookupKind.assetAccounts), _advance, _advanceFocus,
                           _fundingFocus, (v) => setState(() => _advance = v)),
                     ),
+                    ),
                   ),
                   FormSectionField(
                     span: FormFieldSpan.quarter,
-                    child: FormColumnWidget(
+                    child: ImprestFieldWithHint(
+                      hint: 'Pays the cash into the pool when it is funded.',
+                      field: FormColumnWidget(
                       label: 'Funding book',
                       isRequired: true,
                       child: _search(ImprestIds.poolSetupFundingBook, books, _fundingBook, _fundingFocus, _refillFocus,
                           (v) => setState(() => _fundingBook = v)),
                     ),
+                    ),
                   ),
                   FormSectionField(
                     span: FormFieldSpan.quarter,
-                    child: FormColumnWidget(
+                    child: ImprestFieldWithHint(
+                      hint: 'Pays spent cash back into the pool at each refill.',
+                      field: FormColumnWidget(
                       label: 'Refill book',
                       isRequired: true,
                       child: _search(ImprestIds.poolSetupRefillBook, books, _refillBook, _refillFocus, _expenseFocus,
                           (v) => setState(() => _refillBook = v)),
                     ),
+                    ),
                   ),
+                ]),
+                ImprestGaps.section,
+                const ImprestSectionTitle('Expense accounts', subtitle: 'Bills from this pool can only be booked to these accounts.'),
+                ImprestGaps.titleToBody,
+                ResponsiveFormSection(fields: [
                   FormSectionField(
-                    startNewRow: true,
                     span: FormFieldSpan.half,
                     child: FormColumnWidget(
                       label: 'Expense accounts this pool may pay',
@@ -259,7 +289,7 @@ class _PoolSetupFormState extends State<_PoolSetupForm> {
                     ),
                   ),
                 ]),
-                const Gap(AppSpacing.xl),
+                ImprestGaps.section,
                 ResponsiveFormActionBar(actions: [
                   withSemanticsId(
                     ImprestIds.poolSetupSave,

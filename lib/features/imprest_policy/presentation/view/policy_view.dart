@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:imprest_cash/core/design/app_spacing.dart';
 import 'package:imprest_cash/core/di/injection.dart';
 import 'package:imprest_cash/core/imprest/imprest_format.dart';
+import 'package:imprest_cash/core/permissions/imprest_permission_manager.dart';
 import 'package:imprest_cash/core/testing/imprest_semantic_ids.dart';
 import 'package:imprest_cash/core/testing/semantics_id.dart';
 import 'package:imprest_cash/features/imprest_lookup/data/entities/lookup_item.dart';
@@ -15,6 +16,7 @@ import 'package:imprest_cash/shared/components/responsive_form_card.dart';
 import 'package:imprest_cash/shared/components/responsive_form_section.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
 import 'package:imprest_cash/shared/imprest/imprest_input_dialog.dart';
+import 'package:imprest_cash/shared/imprest/imprest_layout.dart';
 import 'package:imprest_cash/shared/imprest/imprest_page.dart';
 import 'package:imprest_cash/shared/imprest/imprest_session.dart';
 import 'package:imprest_cash/shared/widgets/form_checkbox_row.dart';
@@ -23,6 +25,7 @@ import 'package:imprest_cash/shared/widgets/custom_error_widget.dart';
 import 'package:imprest_cash/shared/widgets/dropdown/custom_searchable_dropdown.dart';
 import 'package:imprest_cash/shared/widgets/form_row.dart';
 import 'package:imprest_cash/shared/widgets/textfield.dart';
+import 'package:imprest_cash/theme/colors.dart';
 import 'package:imprest_cash/utils/dialogs/delete_confirmation_dialog.dart';
 
 /// Spending policy and per-person limits (IMP-03). Read-only without
@@ -170,21 +173,50 @@ class _PolicyBodyState extends State<_PolicyBody> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Limits', style: Theme.of(context).textTheme.titleSmall),
+                if (!canEdit) ...[
+                  ImprestInfoNote(ImprestPermissionManager.canUpdatePolicy
+                      ? 'The policy of a closed pool cannot change.'
+                      : 'Read only. You need permission to change the spending policy.'),
+                  const Gap(AppSpacing.lg),
+                ],
+                const ImprestSectionTitle('Spending limits', subtitle: 'Checked when someone asks for cash or submits a bill.'),
+                const Gap(AppSpacing.md),
                 ResponsiveFormSection(fields: [
                   FormSectionField(
-                      span: FormFieldSpan.quarter,
-                      child: _amountField('Per-expense limit', ImprestIds.policyPerExpense, _perExpense, 0, enabled: canEdit)),
+                    span: FormFieldSpan.half,
+                    child: ImprestFieldWithHint(
+                      field: _amountField('Per-expense limit', ImprestIds.policyPerExpense, _perExpense, 0, enabled: canEdit),
+                      hint: 'Largest single bill the pool accepts.',
+                    ),
+                  ),
                   FormSectionField(
-                      span: FormFieldSpan.quarter,
-                      child: _amountField('Default person limit', ImprestIds.policyPerPerson, _perPerson, 1, enabled: canEdit)),
-                  FormSectionField(
-                      span: FormFieldSpan.quarter,
-                      child: _amountField('Low cash alert (%)', ImprestIds.policyLowCash, _lowCash, 2, whole: true, enabled: canEdit)),
-                  FormSectionField(
-                      span: FormFieldSpan.quarter,
-                      child: _amountField('Settle within (days)', ImprestIds.policyDueDays, _dueDays, 3, whole: true, enabled: canEdit)),
+                    span: FormFieldSpan.half,
+                    child: ImprestFieldWithHint(
+                      field: _amountField('Default person limit', ImprestIds.policyPerPerson, _perPerson, 1, enabled: canEdit),
+                      hint: 'Most one person can hold in open requests at a time.',
+                    ),
+                  ),
                 ]),
+                const Gap(AppSpacing.xl),
+                const ImprestSectionTitle('Alerts and refills', subtitle: 'Alerts only warn in "Needs your attention"; they never block a payment.'),
+                const Gap(AppSpacing.md),
+                ResponsiveFormSection(fields: [
+                  FormSectionField(
+                    span: FormFieldSpan.half,
+                    child: ImprestFieldWithHint(
+                      field: _amountField('Low cash alert (%)', ImprestIds.policyLowCash, _lowCash, 2, whole: true, enabled: canEdit),
+                      hint: 'Warn when cash in box falls below this share of the fixed amount.',
+                    ),
+                  ),
+                  FormSectionField(
+                    span: FormFieldSpan.half,
+                    child: ImprestFieldWithHint(
+                      field: _amountField('Settle within (days)', ImprestIds.policyDueDays, _dueDays, 3, whole: true, enabled: canEdit),
+                      hint: 'Warn when cash is held longer than this without being settled.',
+                    ),
+                  ),
+                ]),
+                const Gap(AppSpacing.md),
                 withSemanticsId(
                   ImprestIds.policyFullCycle,
                   FormCheckboxRow(
@@ -195,12 +227,13 @@ class _PolicyBodyState extends State<_PolicyBody> {
                     onFieldSubmitted: () => _focus[5].requestFocus(),
                   ),
                 ),
+                const Gap(AppSpacing.sm),
                 Text(
-                  'Last changed ${ImprestFormat.dateTime(policy.updatedAt)}. Alerts only warn; they never block a payment.',
-                  style: Theme.of(context).textTheme.bodySmall,
+                  'Last changed ${ImprestFormat.dateTime(policy.updatedAt)}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textGreyColor),
                 ),
                 if (canEdit) ...[
-                  const Gap(AppSpacing.md),
+                  const Gap(AppSpacing.lg),
                   ResponsiveFormActionBar(actions: [
                     withSemanticsId(
                       ImprestIds.policySave,
@@ -211,18 +244,20 @@ class _PolicyBodyState extends State<_PolicyBody> {
                     ),
                   ]),
                 ],
-                const Divider(height: AppSpacing.xxl),
-                Row(children: [
-                  Expanded(child: Text('Person limits', style: Theme.of(context).textTheme.titleSmall)),
-                  if (canEdit)
-                    withSemanticsId(
-                      ImprestIds.policyAddLimit,
-                      AppOutlinedButton(label: 'Add person limit', onPressed: busy ? null : _addOrEdit),
-                    ),
-                ]),
-                const Gap(AppSpacing.sm),
+                const Divider(height: AppSpacing.xxl * 1.5, color: AppColors.borderColorGrey),
+                ImprestSectionTitle(
+                  'Person limits',
+                  subtitle: 'A different limit for named people, in place of the default.',
+                  trailing: canEdit
+                      ? withSemanticsId(
+                          ImprestIds.policyAddLimit,
+                          AppOutlinedButton(label: 'Add person limit', onPressed: busy ? null : _addOrEdit),
+                        )
+                      : null,
+                ),
+                ImprestGaps.titleToBody,
                 if (policy.personLimits.isEmpty)
-                  Text('Everyone uses the default limit of ${m(policy.defaultPersonLimit)}.')
+                  ImprestInfoNote('Everyone uses the default limit of ${m(policy.defaultPersonLimit)}.')
                 else
                   for (final l in policy.personLimits)
                     ListTile(
@@ -253,3 +288,4 @@ class _PolicyBodyState extends State<_PolicyBody> {
     );
   }
 }
+
