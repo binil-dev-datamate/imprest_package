@@ -13,9 +13,15 @@ class ImprestAttentionCubit extends Cubit<ImprestAttentionState> {
 
   final ImprestAttentionUsecases _usecases;
 
-  Future<void> load() async {
-    emit(AttentionLoading());
+  /// Loads the items. With [silent], items already on screen stay there
+  /// while refreshing (no [AttentionLoading]), and a failed refresh keeps them.
+  Future<void> load({bool silent = false}) async {
+    final quiet = silent && state is AttentionLoaded;
+    if (!quiet) emit(AttentionLoading());
     final result = await _usecases.items();
-    result.fold((f) => emit(AttentionFailure(f)), (items) => emit(AttentionLoaded(items)));
+    if (isClosed) return;
+    result.fold((f) {
+      if (!quiet) emit(AttentionFailure(f));
+    }, (items) => emit(AttentionLoaded(items)));
   }
 }

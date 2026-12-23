@@ -17,9 +17,11 @@ import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
 import 'package:imprest_cash/shared/imprest/imprest_page.dart';
 import 'package:imprest_cash/shared/widgets/butttons/button.dart';
 import 'package:imprest_cash/shared/widgets/custom_error_widget.dart';
+import 'package:imprest_cash/shared/widgets/dropdown/custom_multi_select_dropdown.dart';
 import 'package:imprest_cash/shared/widgets/dropdown/custom_searchable_dropdown.dart';
 import 'package:imprest_cash/shared/widgets/form_row.dart';
 import 'package:imprest_cash/shared/widgets/textfield.dart';
+import 'package:imprest_cash/theme/colors.dart';
 
 const _setupLookups = [LookupKind.users, LookupKind.assetAccounts, LookupKind.expenseAccounts, LookupKind.books];
 
@@ -52,6 +54,7 @@ class _PoolSetupFormState extends State<_PoolSetupForm> {
   final _advanceFocus = FocusNode();
   final _fundingFocus = FocusNode();
   final _refillFocus = FocusNode();
+  final _expenseFocus = FocusNode();
   final _saveFocus = FocusNode();
 
   LookupItem? _custodian;
@@ -65,7 +68,7 @@ class _PoolSetupFormState extends State<_PoolSetupForm> {
     for (final c in [_name, _amount]) {
       c.dispose();
     }
-    for (final n in [_nameFocus, _amountFocus, _custodianFocus, _advanceFocus, _fundingFocus, _refillFocus, _saveFocus]) {
+    for (final n in [_nameFocus, _amountFocus, _custodianFocus, _advanceFocus, _fundingFocus, _refillFocus, _expenseFocus, _saveFocus]) {
       n.dispose();
     }
     super.dispose();
@@ -108,6 +111,42 @@ class _PoolSetupFormState extends State<_PoolSetupForm> {
           },
         ),
       );
+
+  /// Searchable multi-select (as Accounting uses for long lists) with the
+  /// chosen names listed underneath in 12 px grey.
+  Widget _expensePicker(List<LookupItem> expense) {
+    final selected = expense.where((a) => _expenseIds.contains(a.id)).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CustomMultiSelectSearchableDropdownWidget<LookupItem>(
+          semanticsIdentifier: ImprestIds.poolSetupAccounts,
+          items: expense,
+          selectedItems: selected,
+          focusNode: _expenseFocus,
+          hint: 'Choose expense accounts',
+          dropdownBoxWidth: 420,
+          itemsSelectedTextBuilder: (n) => '$n accounts selected',
+          itemBuilder: (a) => Text(a.display),
+          titleBuilder: (a) => a.display,
+          searchStringBuilder: (a) => a.display,
+          onChanged: (items) => setState(() => _expenseIds
+            ..clear()
+            ..addAll(items.map((a) => a.id))),
+          onDone: (_) => _saveFocus.requestFocus(),
+        ),
+        if (selected.length > 1) ...[
+          const Gap(AppSpacing.xs),
+          Text(
+            selected.map((a) => a.name).join(', '),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textGreyColor),
+          ),
+        ],
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -206,36 +245,22 @@ class _PoolSetupFormState extends State<_PoolSetupForm> {
                     child: FormColumnWidget(
                       label: 'Refill book',
                       isRequired: true,
-                      child: _search(ImprestIds.poolSetupRefillBook, books, _refillBook, _refillFocus, null,
+                      child: _search(ImprestIds.poolSetupRefillBook, books, _refillBook, _refillFocus, _expenseFocus,
                           (v) => setState(() => _refillBook = v)),
                     ),
                   ),
                   FormSectionField(
                     startNewRow: true,
+                    span: FormFieldSpan.half,
                     child: FormColumnWidget(
                       label: 'Expense accounts this pool may pay',
                       isRequired: true,
-                      child: withSemanticsId(
-                        ImprestIds.poolSetupAccounts,
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.sm,
-                          children: [
-                            for (final a in expense)
-                              FilterChip(
-                                label: Text(a.display),
-                                selected: _expenseIds.contains(a.id),
-                                onSelected: (on) => setState(() => on ? _expenseIds.add(a.id) : _expenseIds.remove(a.id)),
-                              ),
-                          ],
-                        ),
-                      ),
+                      child: _expensePicker(expense),
                     ),
                   ),
                 ]),
                 const Gap(AppSpacing.xl),
                 ResponsiveFormActionBar(actions: [
-                  AppOutlinedButton(label: 'Cancel', onPressed: () => context.pop()),
                   withSemanticsId(
                     ImprestIds.poolSetupSave,
                     Tooltip(

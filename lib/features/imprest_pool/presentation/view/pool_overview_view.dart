@@ -16,6 +16,7 @@ import 'package:imprest_cash/features/imprest_pool/data/model/api/pool_requests.
 import 'package:imprest_cash/features/imprest_pool/presentation/view/components/pool_balance_card.dart';
 import 'package:imprest_cash/features/imprest_pool/presentation/view_model/imprest_pool_cubit.dart';
 import 'package:imprest_cash/shared/components/adaptive_layout.dart';
+import 'package:imprest_cash/shared/components/responsive_form_card.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
 import 'package:imprest_cash/shared/imprest/imprest_input_dialog.dart';
 import 'package:imprest_cash/shared/imprest/imprest_page.dart';
@@ -104,7 +105,12 @@ class _PoolContent extends StatelessWidget {
     final result = await showPostingDialog(
       context,
       title: 'Fund the pool',
-      message: 'Posts a journal for ${_m(pool.fixedAmount)} from ${pool.fundingBookName} to ${pool.advanceAccountName}.',
+      message: 'Moves ${_m(pool.fixedAmount)} from ${pool.fundingBookName} into the pool. '
+          '${pool.custodianName} then signs for the cash and the pool becomes active.',
+      entries: [
+        PostingEntry(debit: true, account: pool.advanceAccountName, amount: _m(pool.fixedAmount)),
+        PostingEntry(debit: false, account: pool.fundingBookName, amount: _m(pool.fixedAmount)),
+      ],
       confirmLabel: 'Fund pool',
       bookType: pool.fundingBookType,
       instruments: [for (final i in cubit.lookup(LookupKind.instruments)) MapEntry(i.id, i.name)],
@@ -132,24 +138,19 @@ class _PoolContent extends StatelessWidget {
     final canFund = pool.status == PoolStatus.draft && ImprestPermissionManager.canCreatePool;
     final canSign = pool.status == PoolStatus.awaitingCustodianSignature && isCustodian;
 
-    final actions = Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: [
-        if (canFund)
-          withSemanticsId(ImprestIds.poolFund, AppPrimaryButton(label: 'Fund pool', onPressed: busy ? null : () => _fund(context))),
-        if (canSign)
-          withSemanticsId(ImprestIds.poolSign, AppPrimaryButton(label: 'Sign for cash', onPressed: busy ? null : () => _sign(context))),
-        if (pool.fundingVoucherNumber != null)
-          AppOutlinedButton(
-            label: 'Funding voucher',
-            onPressed: () => context.push(ImprestRoutes.voucher(VoucherType.funding, pool.id)),
-          ),
-        AppOutlinedButton(label: 'Pool changes', onPressed: () => context.push(ImprestRoutes.poolChanges)),
-        if (ImprestPermissionManager.canReadPolicy)
-          AppOutlinedButton(label: 'Spending policy', onPressed: () => context.push(ImprestRoutes.poolPolicy)),
-      ],
-    );
+    // Main step at the bottom, like the other Imprest forms. Pool changes and
+    // the spending policy are opened from the home menu.
+    final actions = [
+      if (canFund)
+        withSemanticsId(ImprestIds.poolFund, AppPrimaryButton(label: 'Fund pool', onPressed: busy ? null : () => _fund(context))),
+      if (canSign)
+        withSemanticsId(ImprestIds.poolSign, AppPrimaryButton(label: 'Sign for cash', onPressed: busy ? null : () => _sign(context))),
+      if (pool.fundingVoucherNumber != null)
+        AppOutlinedButton(
+          label: 'Funding voucher',
+          onPressed: () => context.push(ImprestRoutes.voucher(VoucherType.funding, pool.id)),
+        ),
+    ];
 
     final details = KeyValueMetaCard(entries: [
       MapEntry('Custodian', pool.custodianName),
@@ -169,18 +170,15 @@ class _PoolContent extends StatelessWidget {
       children: [
         Text('Expense accounts this pool may pay', style: Theme.of(context).textTheme.titleSmall),
         const Gap(AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final a in pool.allowedAccounts)
-              Chip(
-                label: Text(a.display),
-                backgroundColor: a.isActive ? null : AppColors.borderColorGrey,
-                avatar: a.isActive ? null : const Icon(Icons.block, size: 14),
-              ),
-          ],
-        ),
+        // A plain read-only list: 13 px per account, inactive ones in grey.
+        for (final a in pool.allowedAccounts)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+            child: Text(
+              a.isActive ? a.display : '${a.display} (inactive)',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: a.isActive ? null : AppColors.textGreyColor),
+            ),
+          ),
       ],
     );
 
@@ -192,6 +190,10 @@ class _PoolContent extends StatelessWidget {
     );
 
     final notices = [
+      if (pool.status == PoolStatus.draft)
+        _Notice(canFund
+            ? 'This pool is not funded yet. Fund it to post the journal; ${pool.custodianName} then signs for the cash and the pool becomes active.'
+            : 'This pool is not funded yet. Someone with permission to create pools must fund it; ${pool.custodianName} then signs for the cash.'),
       if (pool.status == PoolStatus.awaitingCustodianSignature)
         _Notice(isCustodian
             ? 'The pool is funded. Sign to confirm you received the cash; the pool becomes active after your signature.'
@@ -209,8 +211,7 @@ class _PoolContent extends StatelessWidget {
           header,
           const Gap(AppSpacing.md),
           for (final n in notices) ...[n, const Gap(AppSpacing.sm)],
-          actions,
-          const Gap(AppSpacing.lg),
+          const Gap(AppSpacing.sm),
           AdaptiveLayout.split(
             compact: (_) => Column(children: [PoolBalanceCard(pool: pool), const Gap(AppSpacing.lg), details, const Gap(AppSpacing.lg), accounts]),
             regular: (_) => Row(
@@ -222,6 +223,10 @@ class _PoolContent extends StatelessWidget {
               ],
             ),
           ),
+          if (actions.isNotEmpty) ...[
+            const Gap(AppSpacing.xl),
+            ResponsiveFormActionBar(actions: actions),
+          ],
         ],
       ),
     );

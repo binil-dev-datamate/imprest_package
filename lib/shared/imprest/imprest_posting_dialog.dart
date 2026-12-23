@@ -20,6 +20,16 @@ class PostingDialogResult {
   final String? remarks;
 }
 
+/// One line of the journal preview: debit or credit, account name, amount.
+class PostingEntry {
+  const PostingEntry({required this.debit, required this.account, required this.amount});
+  final bool debit;
+  final String account;
+
+  /// Already formatted with the company precision.
+  final String amount;
+}
+
 /// Dialog for writes that post a journal (funding, pool change approval):
 /// the voucher date, bank instrument fields when the book is BANK, and remarks.
 Future<PostingDialogResult?> showPostingDialog(
@@ -33,6 +43,7 @@ Future<PostingDialogResult?> showPostingDialog(
   DateTime? firstDate,
   InstrumentInput initial = const InstrumentInput(),
   bool showRemarks = true,
+  List<PostingEntry> entries = const [],
 }) {
   return showDialog<PostingDialogResult>(
     context: context,
@@ -46,6 +57,7 @@ Future<PostingDialogResult?> showPostingDialog(
       firstDate: firstDate,
       initial: initial,
       showRemarks: showRemarks,
+      entries: entries,
     ),
   );
 }
@@ -60,6 +72,7 @@ class _PostingDialog extends StatefulWidget {
     required this.dateLabel,
     required this.initial,
     required this.showRemarks,
+    required this.entries,
     this.firstDate,
   });
 
@@ -72,6 +85,7 @@ class _PostingDialog extends StatefulWidget {
   final DateTime? firstDate;
   final InstrumentInput initial;
   final bool showRemarks;
+  final List<PostingEntry> entries;
 
   @override
   State<_PostingDialog> createState() => _PostingDialogState();
@@ -89,6 +103,15 @@ class _PostingDialogState extends State<_PostingDialog> {
   final FocusNode _instrumentDateFocus = FocusNode();
   final FocusNode _remarksFocus = FocusNode();
   final FocusNode _confirmFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Keyboard-first: start on the date.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _dateFocus.requestFocus();
+    });
+  }
 
   @override
   void dispose() {
@@ -127,6 +150,10 @@ class _PostingDialogState extends State<_PostingDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(widget.message, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textGreyColor)),
+                if (widget.entries.isNotEmpty) ...[
+                  const Gap(AppSpacing.md),
+                  _JournalPreview(entries: widget.entries),
+                ],
                 const Gap(AppSpacing.sm),
                 FormColumnWidget(
                   label: widget.dateLabel,
@@ -197,6 +224,65 @@ class _PostingDialogState extends State<_PostingDialog> {
             ImprestIds.dialogConfirm,
             AppPrimaryButton(label: widget.confirmLabel, focusNode: _confirmFocus, onPressed: _date == null ? null : _confirm),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Journal to be posted": one row per line (Dr/Cr tag, account, amount) in a
+/// light bordered box (radius 8, padding 12; 12 px header, 13 px rows).
+class _JournalPreview extends StatelessWidget {
+  const _JournalPreview({required this.entries});
+
+  final List<PostingEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: primary.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.borderColorGrey),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Journal to be posted', style: TextStyle(fontSize: 12, color: AppColors.textGreyColor)),
+          const Gap(AppSpacing.sm),
+          for (final e in entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+              child: Row(children: [
+                Container(
+                  width: 28,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  decoration: BoxDecoration(
+                    color: (e.debit ? primary : AppColors.statusAccepted).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(e.debit ? 'Dr' : 'Cr',
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: e.debit ? primary : AppColors.statusAccepted)),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Padding(
+                    // Credit lines are indented, as in a journal.
+                    padding: EdgeInsets.only(left: e.debit ? 0 : AppSpacing.lg),
+                    child: Text(e.account,
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+                  ),
+                ),
+                Text(e.amount, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              ]),
+            ),
         ],
       ),
     );

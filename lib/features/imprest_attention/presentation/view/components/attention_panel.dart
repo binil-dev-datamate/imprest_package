@@ -10,7 +10,8 @@ import 'package:imprest_cash/core/testing/semantics_id.dart';
 import 'package:imprest_cash/features/imprest_attention/data/entities/attention_item.dart';
 import 'package:imprest_cash/features/imprest_attention/presentation/view_model/imprest_attention_cubit.dart';
 import 'package:imprest_cash/features/imprest_request/data/model/request_list_mode.dart';
-import 'package:imprest_cash/shared/imprest/imprest_status_chip.dart';
+import 'package:imprest_cash/shared/imprest/imprest_attention_tile.dart';
+import 'package:imprest_cash/shared/imprest/imprest_stat_tile.dart';
 import 'package:imprest_cash/theme/colors.dart';
 
 /// Lists what needs the user's attention; each row opens the right screen.
@@ -43,48 +44,87 @@ class AttentionPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return withSemanticsId(
       ImprestIds.homeAttention,
       BlocBuilder<ImprestAttentionCubit, ImprestAttentionState>(
         builder: (context, state) {
-          final title = Text('Needs your attention', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold));
+          Widget title([int? total]) => Row(children: [
+                const Text('Needs your attention', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                if (total != null && total > 0) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Text('($total)', style: const TextStyle(fontSize: 13, color: AppColors.textGreyColor)),
+                ],
+              ]);
           if (state is AttentionLoading || state is AttentionInitial) {
-            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, const LinearProgressIndicator()]);
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              title(),
+              const SizedBox(height: AppSpacing.sm),
+              const LinearProgressIndicator(),
+            ]);
           }
           if (state is AttentionFailure) {
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              title,
-              Text(state.failure.message, style: const TextStyle(color: AppColors.textGreyColor)),
+              title(),
+              const SizedBox(height: AppSpacing.sm),
+              Text(state.failure.message, style: const TextStyle(fontSize: 13, color: AppColors.textGreyColor)),
             ]);
           }
           final items = (state as AttentionLoaded).items;
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              title,
+              title(items.length),
               const SizedBox(height: AppSpacing.sm),
-              if (items.isEmpty) const Text('Nothing is waiting for you.', style: TextStyle(color: AppColors.textGreyColor)),
-              for (final item in items)
+              if (items.isEmpty) const _AllCaughtUp(),
+              for (final (i, item) in items.indexed) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.sm),
                 withSemanticsId(
                   ImprestIds.homeAttentionItem(item.type.wire),
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(radius: 14, child: Text('${item.count}', style: const TextStyle(fontSize: 12))),
-                    title: Text(item.title),
-                    subtitle: Text(item.amount == null || item.amount == 0 ? item.message : '${item.message} (${ImprestFormat.money(item.amount)})'),
-                    trailing: ImprestStatusChip.level(item.level),
+                  ImprestAttentionTile(
+                    level: item.level,
+                    count: item.count,
+                    title: item.title,
+                    message: item.message,
+                    amount: item.amount == null || item.amount == 0 ? null : ImprestFormat.money(item.amount),
                     onTap: () async {
                       await context.push(routeFor(item.type));
                       onReturn?.call();
                     },
                   ),
                 ),
+              ],
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// Empty state: a green check badge, "All caught up" (13 w600) and a 12 px
+/// grey line, in a bordered box (radius 10, padding 16).
+class _AllCaughtUp extends StatelessWidget {
+  const _AllCaughtUp();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.borderColorGrey),
+      ),
+      child: const Row(children: [
+        ImprestIconBadge(icon: Icons.check_circle_outline, color: AppColors.statusAccepted),
+        SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('All caught up', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            SizedBox(height: AppSpacing.xxs),
+            Text('Nothing is waiting for you.', style: TextStyle(fontSize: 12, color: AppColors.textGreyColor)),
+          ]),
+        ),
+      ]),
     );
   }
 }

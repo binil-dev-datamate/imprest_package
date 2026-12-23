@@ -32,11 +32,22 @@ class ImprestPoolCubit extends Cubit<ImprestPoolState> {
   LookupSet _lookupSet = const {};
   List<LookupItem> lookup(LookupKind kind) => _lookupSet[kind] ?? const [];
 
-  Future<void> loadPool() async {
-    emit(PoolLoading());
+  /// Loads the branch's current pool. With [silent], a pool already on
+  /// screen stays there while refreshing (no [PoolLoading]), and a failed
+  /// refresh keeps it instead of showing the error.
+  Future<void> loadPool({bool silent = false}) async {
+    final quiet = silent && (state is PoolLoaded || state is PoolNotSetUp);
+    if (!quiet) emit(PoolLoading());
     final result = await _usecases.getCurrentPool();
+    if (isClosed) return;
     result.fold(
-      (failure) => emit(failure.code == noActivePoolCode ? PoolNotSetUp(failure.message) : PoolLoadFailure(failure)),
+      (failure) {
+        if (failure.code == noActivePoolCode) {
+          emit(PoolNotSetUp(failure.message));
+        } else if (!quiet) {
+          emit(PoolLoadFailure(failure));
+        }
+      },
       (pool) {
         _pool = pool;
         emit(PoolLoaded(pool));

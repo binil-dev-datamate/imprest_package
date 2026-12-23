@@ -252,7 +252,6 @@ class _NewRecoupFormState extends State<_NewRecoupForm> {
                 ],
                 const Gap(AppSpacing.xl),
                 ResponsiveFormActionBar(actions: [
-                  AppOutlinedButton(label: 'Cancel', onPressed: () => context.pop()),
                   withSemanticsId(
                     ImprestIds.recoupSave,
                     Tooltip(

@@ -65,15 +65,15 @@ class ImprestStatusChip extends StatelessWidget {
     return Semantics(
       label: 'Status $label',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: color.withValues(alpha: 0.5)),
         ),
+        // 12 px like Accounting's status chips; the theme's labelSmall is 8 px.
         child: Text(label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w600),
-            overflow: TextOverflow.ellipsis),
+            maxLines: 1, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis),
       ),
     );
   }

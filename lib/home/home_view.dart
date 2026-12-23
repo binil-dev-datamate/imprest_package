@@ -12,7 +12,7 @@ import 'package:imprest_cash/core/testing/semantics_id.dart';
 import 'package:imprest_cash/features/imprest_access/presentation/view_model/imprest_access_cubit.dart';
 import 'package:imprest_cash/features/imprest_attention/presentation/view/components/attention_panel.dart';
 import 'package:imprest_cash/features/imprest_attention/presentation/view_model/imprest_attention_cubit.dart';
-import 'package:imprest_cash/features/imprest_pool/presentation/view/components/pool_balance_card.dart';
+import 'package:imprest_cash/features/imprest_pool/presentation/view/components/pool_balance_tiles.dart';
 import 'package:imprest_cash/features/imprest_pool/presentation/view_model/imprest_pool_cubit.dart';
 import 'package:imprest_cash/features/imprest_request/data/model/request_list_mode.dart';
 import 'package:imprest_cash/mock/mock_control_panel.dart';
@@ -84,10 +84,12 @@ class _HomeBodyState extends State<_HomeBody> {
     context.read<ImprestAccessCubit>().load();
   }
 
+  /// Silent: the loading bar shows only on the first load; afterwards the
+  /// figures stay on screen and are replaced when fresh ones arrive.
   void _refreshPanels() {
     if (!mounted) return;
-    if (ImprestPermissionManager.canReadPool) context.read<ImprestPoolCubit>().loadPool();
-    context.read<ImprestAttentionCubit>().load();
+    if (ImprestPermissionManager.canReadPool) context.read<ImprestPoolCubit>().loadPool(silent: true);
+    context.read<ImprestAttentionCubit>().load(silent: true);
   }
 
   Future<void> _open(String path) async {
@@ -146,14 +148,15 @@ class _HomeBodyState extends State<_HomeBody> {
               BlocBuilder<ImprestPoolCubit, ImprestPoolState>(
                 buildWhen: (_, s) => s is PoolLoadStates,
                 builder: (context, state) => switch (state) {
-                  PoolLoaded(:final pool) => PoolBalanceCard(pool: pool),
-                  PoolNotSetUp(:final message) => Text(message),
-                  PoolLoadFailure(:final failure) => Text(failure.message),
+                  PoolLoaded(:final pool) => PoolBalanceTiles(pool: pool, onOpen: _open),
+                  PoolNotSetUp(:final message) =>
+                    _PanelNote(ImprestPermissionManager.canCreatePool ? '$message Use "Set up pool" in the menu.' : message),
+                  PoolLoadFailure(:final failure) => _PanelNote(failure.message),
                   _ => const LinearProgressIndicator(),
                 },
               ),
             ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.xl),
           AttentionPanel(onReturn: _refreshPanels),
         ],
       ),
@@ -174,7 +177,9 @@ class _HomeBodyState extends State<_HomeBody> {
           title: 'You do not have access to Imprest',
           body: 'Ask your administrator to grant Imprest permissions.',
         ),
+      // Stretch so the left panel starts at the top (a Row centres by default).
       AccessReady() => Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(flex: 8, child: _leftPanel()),
             Expanded(
@@ -224,6 +229,25 @@ class _HomeBodyState extends State<_HomeBody> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A 13 px grey note in a light bordered box, for "no pool yet" or a load error.
+class _PanelNote extends StatelessWidget {
+  const _PanelNote(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.borderColorGrey),
+      ),
+      child: Text(text, style: const TextStyle(fontSize: 13, color: AppColors.textGreyColor)),
     );
   }
 }

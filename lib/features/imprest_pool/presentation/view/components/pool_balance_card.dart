@@ -27,7 +27,8 @@ class PoolBalanceCard extends StatelessWidget {
           SummaryRowData(label: 'Pending dues', value: m(b.pendingDues)),
           SummaryRowData(label: 'Bills not yet refilled', value: m(b.billsNotYetRefilled)),
           SummaryRowData(label: 'Fixed amount', value: m(b.fixedAmount), bold: true, showDividerBefore: true),
-          if (!b.isBalanced) const SummaryRowData(label: 'Check', value: 'Parts do not add up - see Controls'),
+          // A Draft pool is not funded yet, so its parts are zero by design.
+          if (pool.isActive && !b.isBalanced) const SummaryRowData(label: 'Check', value: 'Parts do not add up - see Controls'),
           SummaryRowData(label: 'Open requests', value: '${b.openRequestCount}', showDividerBefore: true),
           SummaryRowData(label: 'Bills waiting', value: '${b.waitingBillCount}'),
           SummaryRowData(label: 'Covering notes to sign', value: '${b.unsignedClosedRequestCount}'),

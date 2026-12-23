@@ -13,6 +13,7 @@ import 'package:imprest_cash/features/imprest_bill/data/entities/bill_entities.d
 import 'package:imprest_cash/features/imprest_bill/presentation/view/components/bill_verify_dialog.dart';
 import 'package:imprest_cash/features/imprest_bill/presentation/view_model/imprest_bill_cubit.dart';
 import 'package:imprest_cash/features/imprest_request/data/entities/request_detail.dart';
+import 'package:imprest_cash/shared/imprest/imprest_attachment_link.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
 import 'package:imprest_cash/shared/imprest/imprest_session.dart';
 import 'package:imprest_cash/shared/imprest/imprest_status_chip.dart';
@@ -141,13 +142,15 @@ class _BillCard extends StatelessWidget {
               const Gap(AppSpacing.sm),
               Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 for (final a in bill.attachments)
-                  ActionChip(
-                    avatar: Icon(a.isPdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined, size: 16),
-                    label: Text(a.fileName),
-                    tooltip: 'Open ${a.fileName}',
-                    onPressed: () => context.push(ImprestRoutes.attachment(bill.id, a.id), extra: a.fileName),
+                  Tooltip(
+                    message: 'Open ${a.fileName}',
+                    child: ImprestAttachmentLink(
+                      icon: a.isPdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
+                      label: a.fileName,
+                      onOpen: () => context.push(ImprestRoutes.attachment(bill.id, a.id), extra: a.fileName),
+                    ),
                   ),
-                if (bill.paperBillReceived) const Chip(label: Text('Paper bill received')),
+                if (bill.paperBillReceived) const ImprestCheckNote('Paper bill received'),
                 if (canEdit) ...[
                   AppOutlinedButton(
                     label: 'Edit',

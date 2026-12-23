@@ -168,7 +168,6 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                 ),
                 const Gap(AppSpacing.xl),
                 ResponsiveFormActionBar(actions: [
-                  AppOutlinedButton(label: 'Cancel', onPressed: () => context.pop()),
                   withSemanticsId(
                     ImprestIds.requestSave,
                     Tooltip(

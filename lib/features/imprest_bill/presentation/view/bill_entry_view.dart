@@ -15,6 +15,7 @@ import 'package:imprest_cash/features/imprest_bill/data/entities/bill_entities.d
 import 'package:imprest_cash/features/imprest_bill/data/model/api/bill_requests.dart';
 import 'package:imprest_cash/features/imprest_bill/data/model/bill_form.dart';
 import 'package:imprest_cash/features/imprest_bill/presentation/view_model/imprest_bill_cubit.dart';
+import 'package:imprest_cash/shared/imprest/imprest_attachment_link.dart';
 import 'package:imprest_cash/shared/components/responsive_form_card.dart';
 import 'package:imprest_cash/shared/components/responsive_form_section.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
@@ -250,12 +251,12 @@ class _BillEntryFormState extends State<_BillEntryForm> {
                 onPressed: _pickFiles,
               ),
             ),
-            for (final a in _form.existingAttachments) Chip(avatar: const Icon(Icons.attach_file, size: 16), label: Text(a.fileName)),
+            for (final a in _form.existingAttachments) ImprestAttachmentLink(icon: Icons.attach_file, label: a.fileName),
             for (final a in _form.newAttachments)
-              InputChip(
-                avatar: const Icon(Icons.upload_file, size: 16),
-                label: Text('${a.fileName} (${(a.sizeBytes / 1024).ceil()} KB)'),
-                onDeleted: () => setState(() => _form.newAttachments.remove(a)),
+              ImprestAttachmentLink(
+                icon: Icons.upload_file,
+                label: '${a.fileName} (${(a.sizeBytes / 1024).ceil()} KB)',
+                onRemove: () => setState(() => _form.newAttachments.remove(a)),
               ),
           ]),
           const Gap(AppSpacing.xs),
@@ -319,7 +320,6 @@ class _BillEntryFormState extends State<_BillEntryForm> {
                 ),
                 const Gap(AppSpacing.xl),
                 ResponsiveFormActionBar(actions: [
-                  AppOutlinedButton(label: 'Cancel', onPressed: () => context.pop()),
                   withSemanticsId(
                     ImprestIds.billSave,
                     Tooltip(

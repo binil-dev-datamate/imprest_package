@@ -99,4 +99,7 @@ abstract final class ImprestIds {
   static const dialogCancel = '$_root.dialog.cancel';
   static const dialogRemarks = '$_root.dialog.remarks';
   static const dialogAmount = '$_root.dialog.amount';
+
+  // Shared pickers
+  static const pickerSearch = '$_root.picker.search';
 }
