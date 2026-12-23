@@ -179,7 +179,7 @@ class NotificationManager {
             heading: 'Error',
             messageText: message,
             severity: DialogSeverity.error,
-            showClose: false,
+            showClose: true,
             maxMessageHeight: 280,
             autofocusOk: true,
           ),

@@ -181,11 +181,21 @@ class _DeleteConfirmationDialogState extends State<_DeleteConfirmationDialog> {
               focusNode: _focusNode,
               onKeyEvent: _handleKeyPress,
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.fromLTRB(24, 8, 8, 24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    // Close (x): same as "No".
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: IconButton(
+                        tooltip: 'Close (Esc)',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.close, size: 20, color: AppColors.textGreyColor),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
                     Icon(
                       headerIcon,
                       size: 48,

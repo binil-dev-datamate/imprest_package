@@ -6,6 +6,9 @@ import 'package:imprest_cash/core/testing/imprest_semantic_ids.dart';
 import 'package:imprest_cash/core/testing/semantics_id.dart';
 import 'package:imprest_cash/features/imprest_bill/data/entities/bill_entities.dart';
 import 'package:imprest_cash/features/imprest_lookup/data/entities/lookup_item.dart';
+import 'package:imprest_cash/shared/imprest/imprest_dialog_title.dart';
+import 'package:imprest_cash/shared/imprest/imprest_layout.dart';
+import 'package:imprest_cash/theme/colors.dart';
 import 'package:imprest_cash/shared/imprest/imprest_input_dialog.dart';
 import 'package:imprest_cash/shared/widgets/butttons/button.dart';
 import 'package:imprest_cash/shared/widgets/dropdown.dart';
@@ -68,14 +71,16 @@ class _BillVerifyDialogState extends State<_BillVerifyDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final ids = widget.accounts.map((a) => a.id).toList();
     String label(int? id) => id == null ? 'Choose account' : widget.accounts.firstWhere((a) => a.id == id).display;
     final complete = _lineAccount.values.every((v) => v != null);
     return EscapePoppableWrapperV2(
       child: AlertDialog(
         backgroundColor: Colors.white,
-        title: Text('Check bill ${widget.bill.billNumber}', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        titlePadding: ImprestDialogTitle.titlePadding,
+        contentPadding: ImprestDialogTitle.contentPadding,
+        actionsPadding: ImprestDialogTitle.actionsPadding,
+        title: ImprestDialogTitle('Check bill ${widget.bill.billNumber}'),
         content: SizedBox(
           width: 620,
           child: SingleChildScrollView(
@@ -83,10 +88,17 @@ class _BillVerifyDialogState extends State<_BillVerifyDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${widget.bill.usage} · ${ImprestFormat.date(widget.bill.billDate)} · ${ImprestFormat.money(widget.bill.total)}'),
-                const Gap(AppSpacing.md),
+                Wrap(spacing: AppSpacing.xl, runSpacing: AppSpacing.sm, children: [
+                  ImprestLabelValue('Used for', widget.bill.usage),
+                  ImprestLabelValue('Bill date', ImprestFormat.date(widget.bill.billDate)),
+                  ImprestLabelValue('Total', ImprestFormat.money(widget.bill.total), emphasis: true),
+                ]),
+                ImprestGaps.section,
+                const ImprestSectionTitle('Expense accounts',
+                    subtitle: 'Choose the account for each line, or one account for all. Only accounts this pool may pay are listed.'),
+                ImprestGaps.titleToBody,
                 Row(children: [
-                  const Expanded(child: Text('Use one account for all lines')),
+                  const Expanded(child: Text('Use one account for all lines', style: TextStyle(fontSize: 13))),
                   SizedBox(
                     width: 280,
                     child: CustomDropdown<int?>(
@@ -98,7 +110,7 @@ class _BillVerifyDialogState extends State<_BillVerifyDialog> {
                     ),
                   ),
                 ]),
-                const Divider(),
+                const Divider(height: AppSpacing.xl, color: AppColors.borderColorGrey),
                 for (final l in widget.bill.lines)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -125,7 +137,7 @@ class _BillVerifyDialogState extends State<_BillVerifyDialog> {
           ),
         ),
         actions: [
-          AppOutlinedButton(label: 'Cancel', onPressed: () => Navigator.of(context).pop()),
+          withSemanticsId(ImprestIds.dialogCancel, AppOutlinedButton(label: 'Cancel', onPressed: () => Navigator.of(context).pop())),
           withSemanticsId(ImprestIds.billVerifyReturn, AppOutlinedButton(label: 'Return', onPressed: _return)),
           withSemanticsId(
             ImprestIds.billVerifyAccept,

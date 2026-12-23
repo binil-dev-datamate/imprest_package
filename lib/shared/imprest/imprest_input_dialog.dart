@@ -4,6 +4,7 @@ import 'package:imprest_cash/core/design/app_spacing.dart';
 import 'package:imprest_cash/core/testing/imprest_semantic_ids.dart';
 import 'package:imprest_cash/core/testing/semantics_id.dart';
 import 'package:imprest_cash/shared/imprest/imprest_feedback.dart';
+import 'package:imprest_cash/shared/imprest/imprest_dialog_title.dart';
 import 'package:imprest_cash/shared/widgets/butttons/button.dart';
 import 'package:imprest_cash/shared/widgets/form_row.dart';
 import 'package:imprest_cash/shared/widgets/textfield.dart';
@@ -119,7 +120,10 @@ class _ImprestInputDialogState extends State<_ImprestInputDialog> {
     return EscapePoppableWrapperV2(
       child: AlertDialog(
         backgroundColor: Colors.white,
-        title: Text(widget.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        titlePadding: ImprestDialogTitle.titlePadding,
+        contentPadding: ImprestDialogTitle.contentPadding,
+        actionsPadding: ImprestDialogTitle.actionsPadding,
+        title: ImprestDialogTitle(widget.title),
         content: SizedBox(
           width: 440,
           child: Column(

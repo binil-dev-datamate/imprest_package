@@ -17,6 +17,10 @@ class DialogBox extends StatefulWidget {
   final bool showClose;
   final double? maxMessageHeight;
 
+  /// What the close button and Esc return: null (cancel) for custom dialogs,
+  /// true (acknowledged) for OK dialogs.
+  final bool? closeResult;
+
   static const double _messageFontSize = 15;
 
   const DialogBox._({
@@ -30,6 +34,7 @@ class DialogBox extends StatefulWidget {
     this.boxWidth = 460,
     this.showClose = true,
     this.maxMessageHeight,
+    this.closeResult,
   });
 
   /// Default constructor with custom actions
@@ -89,6 +94,7 @@ class DialogBox extends StatefulWidget {
       boxWidth: boxWidth,
       showClose: showClose,
       maxMessageHeight: maxMessageHeight,
+      closeResult: true,
     );
   }
 
@@ -159,7 +165,8 @@ class _DialogBoxState extends State<DialogBox> {
     }
     // Escape only when the header close control is shown; failure dialogs stay OK-only.
     if (event.logicalKey == LogicalKeyboardKey.escape && widget.showClose) {
-      Navigator.of(context).pop(true);
+      // Same result as the close button: Esc must never confirm a custom dialog.
+      Navigator.of(context).pop(widget.closeResult);
     }
   }
 
@@ -212,7 +219,8 @@ class _DialogBoxState extends State<DialogBox> {
             IconButton(
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              onPressed: () => Navigator.of(context).pop(),
+              tooltip: 'Close (Esc)',
+              onPressed: () => Navigator.of(context).pop(widget.closeResult),
               icon: const Icon(Icons.close, color: Colors.white, size: 20),
             ),
         ],

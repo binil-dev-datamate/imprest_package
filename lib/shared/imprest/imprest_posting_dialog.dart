@@ -5,6 +5,7 @@ import 'package:imprest_cash/core/imprest/imprest_enums.dart';
 import 'package:imprest_cash/core/imprest/instrument_input.dart';
 import 'package:imprest_cash/core/testing/imprest_semantic_ids.dart';
 import 'package:imprest_cash/core/testing/semantics_id.dart';
+import 'package:imprest_cash/shared/imprest/imprest_dialog_title.dart';
 import 'package:imprest_cash/shared/widgets/butttons/button.dart';
 import 'package:imprest_cash/shared/widgets/custom_date_input.dart';
 import 'package:imprest_cash/shared/widgets/dropdown.dart';
@@ -141,7 +142,10 @@ class _PostingDialogState extends State<_PostingDialog> {
     return EscapePoppableWrapperV2(
       child: AlertDialog(
         backgroundColor: Colors.white,
-        title: Text(widget.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        titlePadding: ImprestDialogTitle.titlePadding,
+        contentPadding: ImprestDialogTitle.contentPadding,
+        actionsPadding: ImprestDialogTitle.actionsPadding,
+        title: ImprestDialogTitle(widget.title),
         content: SizedBox(
           width: 460,
           child: SingleChildScrollView(

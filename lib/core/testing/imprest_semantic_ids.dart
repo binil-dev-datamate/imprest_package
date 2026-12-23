@@ -24,6 +24,7 @@ abstract final class ImprestIds {
   static const poolSetupSave = '$_root.pool.setup.save';
   static const poolFund = '$_root.pool.overview.fund';
   static const poolSign = '$_root.pool.overview.sign';
+  static const poolFundingVoucher = '$_root.pool.overview.fundingVoucher';
   static const poolChanges = '$_root.pool.changes.list';
   static const poolChangeNew = '$_root.pool.changes.new';
   static const poolChangeSave = '$_root.pool.changes.save';
@@ -97,6 +98,7 @@ abstract final class ImprestIds {
   // Dialogs
   static const dialogConfirm = '$_root.dialog.confirm';
   static const dialogCancel = '$_root.dialog.cancel';
+  static const dialogClose = '$_root.dialog.close';
   static const dialogRemarks = '$_root.dialog.remarks';
   static const dialogAmount = '$_root.dialog.amount';
 

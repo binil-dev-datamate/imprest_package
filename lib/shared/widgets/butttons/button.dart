@@ -207,7 +207,7 @@ class AppOutlinedButton extends StatelessWidget {
           elevation: WidgetStateProperty.all(0),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(radius ?? 30),
+              borderRadius: BorderRadius.circular(radius ?? 6), // Imprest: square like AppPrimaryButton (Accounting uses 30)
             ),
           ),
           padding: padding ??
