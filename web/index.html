@@ -41,6 +41,12 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <!-- PDF.js for the Syncfusion PDF viewer on web (same copy as accounting_package). -->
+  <script src="pdfjs/pdf.min.js" type="text/javascript"></script>
+  <script type="text/javascript">
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "pdfjs/pdf.worker.min.js";
+    pdfRenderOptions = { cMapUrl: "pdfjs/cmaps/", cMapPacked: true };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

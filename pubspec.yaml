@@ -37,6 +37,23 @@ dependencies:
   gap: ^3.0.1
   get_it: ^8.0.3
   intl: ^0.20.2
+  go_router: ^14.8.1
+  web: ^1.1.1
+  flutter_bloc: 9.1.1
+  dio: 5.8.0+1
+  dartz: 0.10.1
+  equatable: 2.0.7
+  injectable: 2.5.0
+  uuid: 4.6.0
+  file_picker: 10.3.3
+  printing: 5.14.2
+  syncfusion_flutter_pdfviewer: 30.1.37
+  pdf: 3.11.0
+  path: any
+  path_provider: 2.1.5
+  shared_preferences: 2.3.3
+  logger: 2.5.0
+
 
 dev_dependencies:
   flutter_test:
@@ -48,6 +65,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  injectable_generator: 2.6.2
+  build_runner: 2.4.11
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
